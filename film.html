@@ -12,9 +12,11 @@
     a { color: #225ea8; }
     canvas { display: block; width: min(600px, 100%); aspect-ratio: 1; margin: 1.5rem auto 1rem; background: #e8edf2; border-radius: 8px; }
     .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; }
-    .speed-control { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .6rem; margin: .9rem auto; }
-    .speed-control input { width: min(260px, 55vw); accent-color: #225ea8; }
-    .speed-control output { min-width: 5.5rem; color: #52606d; font-variant-numeric: tabular-nums; }
+    .settings { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; margin: .9rem auto; }
+    .speed-control, .progress-control { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .speed-control select { min-width: 6rem; padding: .35rem .5rem; font: inherit; }
+    .progress-control input { width: min(300px, 52vw); accent-color: #225ea8; }
+    .progress-control output { min-width: 6rem; color: #52606d; font-variant-numeric: tabular-nums; }
     .film-choice { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
     select { max-width: 100%; padding: .45rem .6rem; font: inherit; }
     button { border: 0; border-radius: .45rem; padding: .6rem 1rem; background: #225ea8; color: white; font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -56,14 +58,25 @@
     <button id="restart" class="secondary">Restart</button>
     <button id="step" class="secondary">Step</button>
   </div>
-  <div class="speed-control">
-    <label for="fps">Playback FPS</label>
-    <input id="fps" type="range" min="1" max="120" step="1" value="80" aria-describedby="fps-note">
-    <output id="fps-value" for="fps">80 FPS</output>
+  <div class="settings">
+    <div class="speed-control">
+      <label for="fps">Playback FPS</label>
+      <select id="fps" aria-describedby="fps-note">
+        <option value="20">20 FPS</option>
+        <option value="40">40 FPS</option>
+        <option value="60">60 FPS</option>
+        <option value="80" selected>80 FPS</option>
+      </select>
+    </div>
+    <div class="progress-control">
+      <label for="progress">Jump to</label>
+      <input id="progress" type="range" min="0" max="160" step="1" value="0" aria-describedby="progress-note">
+      <output id="progress-value" for="progress">0 / 160</output>
+    </div>
   </div>
-  <div class="readout"><span id="chapter">Ready</span><span><span id="frame">Choice 0 / 160</span> · <span id="population">3 live cells</span></span></div>
+  <div class="readout"><span id="chapter">Ready</span><span id="population">3 live cells</span></div>
   <div class="legend"><span><i class="key"></i>Alive</span><span><i class="key free"></i>Free cell</span></div>
-  <p class="note" id="fps-note">Pause to inspect a frame; Step advances one choice. Playback FPS sets the target free-cell choices per second, up to 120; the display may show fewer frames depending on its refresh rate. Each sequence digit sets the free cell for one generation, and the grid wraps at every edge.</p>
+  <p class="note" id="fps-note">Pause to inspect a frame; Step advances one choice. Playback FPS sets the target free-cell choices per second; the display may show fewer frames depending on its refresh rate. <span id="progress-note">Choose a stage with Jump to and release to seek; seeking pauses playback. Each sequence digit sets the free cell for one generation, and the grid wraps at every edge.</span></p>
   <section class="acknowledgements" aria-labelledby="acknowledgements-title">
     <h2 id="acknowledgements-title">Acknowledgements</h2>
     <p>The free-cell rule, starting blinker, movement patterns, glider sequence, and middleweight-spaceship sequences came from your instructions in this conversation. The existing <a href="index.html">controls page</a> was used as the local reference for the board and controls.</p>
@@ -182,24 +195,25 @@
     const canvas = document.querySelector('#board');
     const ctx = canvas.getContext('2d');
     const chapter = document.querySelector('#chapter');
-    const frameReadout = document.querySelector('#frame');
     const populationReadout = document.querySelector('#population');
     const description = document.querySelector('#film-description');
     const toggle = document.querySelector('#toggle');
     const fpsControl = document.querySelector('#fps');
-    const fpsReadout = document.querySelector('#fps-value');
-    let live, free, frame = 0, playing = true, lastTick = 0, elapsed = 0;
+    const progressControl = document.querySelector('#progress');
+    const progressReadout = document.querySelector('#progress-value');
+    let live, free, frame = 0, position = 0, playing = true, lastTick = 0, elapsed = 0;
     let playbackFps = Number(fpsControl.value);
 
     function key(r, c) { return `${(r + size) % size},${(c + size) % size}`; }
-    function resetState() {
+    function resetState(draw = true) {
       live = new Set(['29,28', '29,29', '29,30']);
       free = [28, 29];
       frame = 0;
+      position = 0;
       elapsed = 0;
-      render();
+      if (draw) render();
     }
-    function oneChoice(value) {
+    function oneChoice(value, draw = true) {
       live.delete(key(...free));
       if (value === '1') live.add(key(...free));
       const neighborCounts = new Map();
@@ -227,6 +241,16 @@
       next.delete(key(...free));
       live = next;
       frame = (frame + 1) % film.length;
+      position = frame;
+      if (draw) render();
+    }
+    function seekTo(target) {
+      playing = false;
+      toggle.textContent = 'Play';
+      const destination = Math.max(0, Math.min(film.length, Number(target)));
+      resetState(false);
+      for (let i = 0; i < destination; i++) oneChoice(film[frame], false);
+      position = destination;
       render();
     }
     function render() {
@@ -252,9 +276,11 @@
         cursor += choices.length;
       }
       chapter.textContent = label;
-      frameReadout.textContent = `Choice ${frame} / ${film.length}`;
+      progressControl.value = String(position);
+      progressReadout.value = `${position} / ${film.length}`;
+      progressReadout.textContent = progressReadout.value;
       populationReadout.textContent = `${live.size} live cell${live.size === 1 ? '' : 's'}`;
-      canvas.setAttribute('aria-label', `Choice ${frame} of ${film.length}; ${live.size} live cells; free cell at row ${free[0] + 1}, column ${free[1] + 1}`);
+      canvas.setAttribute('aria-label', `Choice ${position} of ${film.length}; ${live.size} live cells; free cell at row ${free[0] + 1}, column ${free[1] + 1}`);
     }
     function tick(now) {
       if (playing) {
@@ -279,16 +305,19 @@
       const selected = films[event.target.value];
       segments = selected.segments;
       film = segments.map(([, choices]) => choices).join('');
+      progressControl.max = String(film.length);
       description.textContent = selected.description;
       playing = true;
       toggle.textContent = 'Pause';
       resetState();
     });
-    fpsControl.addEventListener('input', () => {
-      playbackFps = Number(fpsControl.value);
-      fpsReadout.value = `${playbackFps} FPS`;
-      fpsReadout.textContent = fpsReadout.value;
+    fpsControl.addEventListener('change', () => { playbackFps = Number(fpsControl.value); });
+    progressControl.addEventListener('pointerdown', () => { playing = false; toggle.textContent = 'Play'; });
+    progressControl.addEventListener('input', () => {
+      progressReadout.value = `${progressControl.value} / ${film.length}`;
+      progressReadout.textContent = progressReadout.value;
     });
+    progressControl.addEventListener('change', () => seekTo(progressControl.value));
     window.addEventListener('resize', render);
     description.textContent = films.spaceship.description;
     resetState();
