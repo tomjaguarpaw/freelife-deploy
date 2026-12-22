@@ -29,6 +29,22 @@
     .key { display: inline-block; width: 14px; height: 14px; margin-right: .35rem; vertical-align: -2px; border-radius: 3px; background: #225ea8; }
     .key.free { background: #ffd45c; box-shadow: inset 0 0 0 2px #b47d00; }
     #explanation { min-height: 3em; margin-top: 1.3rem; }
+    .rules { margin: 1.5rem 0; padding: 1rem 1.15rem; border: 1px solid #d7e0e8; border-radius: .65rem; background: #f8fafc; }
+    .rules h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
+    .rule-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .rule { display: flex; gap: .7rem; align-items: flex-start; }
+    .rule h3 { margin: 0 0 .2rem; font-size: 1rem; }
+    .rule p { margin: 0; color: #52606d; font-size: .9rem; }
+    .mini-grid { display: grid; flex: 0 0 auto; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: .2rem; }
+    .mini-grid i { background: #fff; border: 1px solid #bcc8d4; border-radius: 2px; }
+    .mini-grid i.live { background: #225ea8; border-color: #225ea8; }
+    .mini-grid i.target { outline: 2px solid #172b4d; outline-offset: 1px; }
+    .ring { display: grid; flex: 0 0 auto; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: .2rem; }
+    .ring i { display: grid; place-items: center; font-style: normal; font-size: .62rem; line-height: 1; color: #52606d; }
+    .ring i.live { background: #225ea8; color: #fff; border-radius: 2px; }
+    .ring i.free { background: #ffd45c; border: 1px solid #b47d00; border-radius: 2px; }
+    .rule-arrow { color: #b47d00; font-weight: 700; }
+    @media (max-width: 650px) { .rule-list { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { body { margin-top: 1.5rem; } #board { width: min(345.5px, 100%); height: auto; aspect-ratio: 1; } }
   </style>
 </head>
@@ -36,6 +52,35 @@
   <h1>Conway’s Game of Life</h1>
   <p class="intro">The grid wraps at every edge. The free cell is shown in yellow and takes the value set by each pattern digit: <strong>1</strong> is alive and <strong>0</strong> is dead.</p>
   <p class="intro"><a href="film.html">Watch the looping Life films</a></p>
+  <section class="rules" aria-labelledby="rules-heading">
+    <h2 id="rules-heading">Rules</h2>
+    <div class="rule-list">
+      <article class="rule">
+        <div class="mini-grid" aria-hidden="true">
+          <i></i><i class="live"></i><i></i>
+          <i></i><i class="live target"></i><i></i>
+          <i></i><i class="live"></i><i></i>
+        </div>
+        <div><h3>Alive next generation</h3><p>A live cell survives with 2 or 3 live neighbours. A dead cell becomes alive with exactly 3.</p></div>
+      </article>
+      <article class="rule">
+        <div class="mini-grid" aria-hidden="true">
+          <i class="live"></i><i></i><i></i>
+          <i></i><i class="target"></i><i></i>
+          <i></i><i></i><i></i>
+        </div>
+        <div><h3>Dead next generation</h3><p>Every other case: a live cell with fewer than 2 or more than 3 neighbours dies; a dead cell with any count other than 3 stays dead.</p></div>
+      </article>
+      <article class="rule">
+        <div class="ring" aria-hidden="true">
+          <i>1</i><i class="live">2</i><i>3</i>
+          <i>8</i><i class="free">F</i><i>4</i>
+          <i>7</i><i>6</i><i>5</i>
+        </div>
+        <div><h3>Free cell movement</h3><p>Read the 8 neighbours clockwise from the top. If there is exactly one dead-to-live transition, move to the first live cell after it (<span class="rule-arrow">→</span> 2 here). Otherwise stay put.</p></div>
+      </article>
+    </div>
+  </section>
   <div class="controls">
     <button id="one">1</button>
     <button id="rotate-clockwise">Rotate right · 0</button>
