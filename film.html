@@ -75,7 +75,7 @@
       <output id="progress-value" for="progress">0 / 160</output>
     </div>
   </div>
-  <div class="readout"><span id="chapter">Ready</span><span id="population">3 live cells</span></div>
+  <div class="readout"><span id="chapter">Ready</span></div>
   <div class="legend"><span><i class="key"></i>Alive</span><span><i class="key free"></i>Free cell</span></div>
   <p class="note" id="fps-note">Pause to inspect a frame; Step advances one choice. Playback FPS sets the target free-cell choices per second; the display may show fewer frames depending on its refresh rate. <span id="progress-note">Choose a stage with Jump to and release to seek; seeking pauses playback. Each sequence digit sets the free cell for one generation, and the grid wraps at every edge.</span></p>
   <section class="acknowledgements" aria-labelledby="acknowledgements-title">
@@ -209,7 +209,6 @@
     const canvas = document.querySelector('#board');
     const ctx = canvas.getContext('2d');
     const chapter = document.querySelector('#chapter');
-    const populationReadout = document.querySelector('#population');
     const description = document.querySelector('#film-description');
     const toggle = document.querySelector('#toggle');
     const fpsControl = document.querySelector('#fps');
@@ -347,8 +346,7 @@
       progressControl.value = String(position);
       progressReadout.value = `${position} / ${film.length}`;
       progressReadout.textContent = progressReadout.value;
-      populationReadout.textContent = `${live.size} live cell${live.size === 1 ? '' : 's'}`;
-      canvas.setAttribute('aria-label', `Choice ${position} of ${film.length}; ${live.size} live cells; free cell at row ${free[0] + 1}, column ${free[1] + 1}`);
+      canvas.setAttribute('aria-label', `Generation ${position} of ${film.length}; free cell at row ${free[0] + 1}, column ${free[1] + 1}`);
     }
     function tick(now) {
       if (playing) {
