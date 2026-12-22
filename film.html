@@ -89,11 +89,11 @@
     const directions = [[-1,0],[-1,1],[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1]];
     const films = {
       spaceship: {
-        description: 'The blinker launches as a middleweight spaceship with a right turn, travels most of a lap around the torus, lands with a left turn, and comes home.',
+        description: 'The blinker launches as a middleweight spaceship, travels most of a lap around the torus, lands, and comes home.',
         segments: [
           ['Launch, rotating right first', '0' + '1110000001000111110110111'],
           ['Cruise around the torus', '0011'.repeat(25)],
-          ['Land, rotating left afterwards', '001101001000000000'],
+          ['Land', '001101001000000000'],
           ['Move up to the opening row', '100000'],
           ['Slide left to the opening column', '0001000000']
         ]
@@ -152,7 +152,7 @@
           ['Fire a glider first', '1000010000111000011110100111101101010100'],
           ['Launch, rotating right first', '0' + '1110000001000111110110111'],
           ['Cruise twice while the glider flies', '00110011'],
-          ['Land, rotating left afterwards', '001101001000000000'],
+          ['Land', '001101001000000000'],
           ['Let the glider advance', '0'],
           ['Move into the launch lane', '010000'.repeat(13)],
           ['Emit a block in the glider’s path', '111011101001101101110000'],
