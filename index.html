@@ -37,19 +37,19 @@
   <p class="intro">The grid wraps at every edge. The free cell is shown in yellow and takes the value set by each pattern digit: <strong>1</strong> is alive and <strong>0</strong> is dead.</p>
   <div class="controls">
     <button id="one">1</button>
-    <button id="rotate-clockwise">Rotate right · 00</button>
-    <button id="move-forward">Move forward · 1000000</button>
-    <button id="slide-right">Slide right · 0100000</button>
-    <button id="move-back">Move back · 00100000000</button>
-    <button id="slide-left">Slide left · 00010000000</button>
-    <button id="rotate-anticlockwise">Rotate left · 0000</button>
-    <button id="emit-block" title="Pattern: 1110111010011011011100000">Emit block · 25 frames</button>
-    <button id="emit-glider" title="Pattern: 10000100001110000111101001111011010101000">Emit glider · 41 frames</button>
+    <button id="rotate-clockwise">Rotate right · 0</button>
+    <button id="move-forward">Move forward · 100000</button>
+    <button id="slide-right">Slide right · 010000</button>
+    <button id="move-back">Move back · 0010000000</button>
+    <button id="slide-left">Slide left · 0001000000</button>
+    <button id="rotate-anticlockwise">Rotate left · 000</button>
+    <button id="emit-block" title="Pattern: 111011101001101101110000">Emit block · 24 frames</button>
+    <button id="emit-glider" title="Pattern: 1000010000111000011110100111101101010100">Emit glider · 40 frames</button>
     <button id="sit-around">Sit around · 60 zeros</button>
     <button id="sleep">Sleep · 600 zeros</button>
-    <button id="launch">Launch · 0111000000100011111011011</button>
-    <button id="cruise">Cruise · 11001</button>
-    <button id="land">Land · 1001101010100000</button>
+    <button id="launch">Launch · 01110000001000111110110111</button>
+    <button id="cruise">Cruise · 0011</button>
+    <button id="land">Land · 001101001000000</button>
     <button id="reset" class="secondary">Reset</button>
     <span id="generation">Generation 0</span>
   </div>
@@ -87,19 +87,19 @@
 
     const patterns = {
       one: ['1', 'the free cell is alive for this generation.'],
-      'rotate-clockwise': ['00', 'the blinker rotates right in place.'],
-      'move-forward': ['1000000', 'the blinker moves one cell forward in the direction of the free cell.'],
-      'slide-right': ['0100000', 'the blinker slides one cell right.'],
-      'move-back': ['00100000000', 'the blinker moves one cell back.'],
-      'slide-left': ['00010000000', 'the blinker slides one cell left.'],
-      'rotate-anticlockwise': ['0000', 'the blinker rotates left in place.'],
-      'emit-block': ['1110111010011011011100000', 'a stable 2×2 block has been emitted; the blinker and free cell return to their starting positions.'],
-      'emit-glider': ['10000100001110000111101001111011010101000', 'a glider has been emitted.'],
+      'rotate-clockwise': ['0', 'the blinker rotates right in place.'],
+      'move-forward': ['100000', 'the blinker moves one cell forward in the direction of the free cell.'],
+      'slide-right': ['010000', 'the blinker slides one cell right.'],
+      'move-back': ['0010000000', 'the blinker moves one cell back.'],
+      'slide-left': ['0001000000', 'the blinker slides one cell left.'],
+      'rotate-anticlockwise': ['000', 'the blinker rotates left in place.'],
+      'emit-block': ['111011101001101101110000', 'a stable 2×2 block has been emitted; the blinker and free cell return to their starting positions.'],
+      'emit-glider': ['1000010000111000011110100111101101010100', 'a glider has been emitted.'],
       'sit-around': ['0'.repeat(60), 'the free cell stayed dead for 60 choices.'],
       sleep: ['0'.repeat(600), 'the free cell stayed dead for 600 choices.'],
-      launch: ['0111000000100011111011011', 'the free cell is now inside the middleweight spaceship.'],
-      cruise: ['11001', 'the middleweight spaceship and free cell moved two cells upward.'],
-      land: ['1001101010100000', 'the middleweight spaceship has landed as a blinker, with the free cell above it.']
+      launch: ['01110000001000111110110111', 'the free cell is now inside the middleweight spaceship.'],
+      cruise: ['0011', 'the middleweight spaceship and free cell moved two cells left.'],
+      land: ['001101001000000', 'the middleweight spaceship has landed as a blinker, with the free cell above it.']
     };
 
     function wrap(value, limit) { return ((value % limit) + limit) % limit; }
@@ -211,10 +211,10 @@
         for (let i = 0; i < pattern.length; i++) {
           if (thisRun !== animationRun) return;
           setFreeValue(pattern[i]);
+          advanceGeneration();
           render();
           explanationElement.textContent = `${pattern} · frame ${i + 1} of ${pattern.length}`;
           await new Promise(resolve => setTimeout(resolve, 12));
-          if (i < pattern.length - 1) advanceGeneration();
         }
         explanationElement.textContent = `${pattern} → ${result}`;
       }
