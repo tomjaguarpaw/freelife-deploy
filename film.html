@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Looping Life films</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; }
+    body { max-width: 760px; margin: 2.5rem auto; padding: 0 1.25rem; color: #18212b; }
+    h1 { margin-bottom: .25rem; }
+    p { color: #52606d; }
+    a { color: #225ea8; }
+    canvas { display: block; width: min(600px, 100%); aspect-ratio: 1; margin: 1.5rem auto 1rem; background: #e8edf2; border-radius: 8px; }
+    .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; }
+    .speed-control { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .6rem; margin: .9rem auto; }
+    .speed-control input { width: min(260px, 55vw); accent-color: #225ea8; }
+    .speed-control output { min-width: 5.5rem; color: #52606d; font-variant-numeric: tabular-nums; }
+    .film-choice { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    select { max-width: 100%; padding: .45rem .6rem; font: inherit; }
+    button { border: 0; border-radius: .45rem; padding: .6rem 1rem; background: #225ea8; color: white; font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    button.secondary { background: #e7edf4; color: #18212b; }
+    button:focus-visible { outline: 3px solid #e7a900; outline-offset: 2px; }
+    .readout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; max-width: 600px; margin: .9rem auto; color: #52606d; font-variant-numeric: tabular-nums; }
+    #chapter { color: #18212b; font-weight: 600; }
+    .legend { display: flex; justify-content: center; gap: 1.25rem; margin-top: .8rem; color: #52606d; font-size: .9rem; }
+    .key { display: inline-block; width: 14px; height: 14px; margin-right: .35rem; vertical-align: -2px; border-radius: 3px; background: #225ea8; }
+    .key.free { background: #ffd45c; box-shadow: inset 0 0 0 2px #b47d00; }
+    .note { max-width: 600px; margin: 1rem auto; font-size: .92rem; }
+    .acknowledgements { max-width: 600px; margin: 2rem auto 1rem; padding-top: 1rem; border-top: 1px solid #d5dde5; }
+    .acknowledgements h2 { font-size: 1.15rem; }
+    .acknowledgements p, .acknowledgements li { color: #52606d; font-size: .92rem; }
+    .acknowledgements ul { padding-left: 1.25rem; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Back to the controls</a></p>
+  <h1>Looping Life films</h1>
+  <p>Each film uses a 60×60 torus, starts with a horizontal blinker and the free cell directly above its center, and loops back to that exact board. Choose a story:</p>
+  <div class="film-choice">
+    <label for="film-select">Film</label>
+    <select id="film-select">
+      <option value="spaceship">The spaceship journey · 160 choices</option>
+      <option value="collision">Block and glider collision · 208 choices</option>
+      <option value="reverse-collision">Glider from the other diagonal · 216 choices</option>
+      <option value="glider-trap">Race to intercept a glider · 304 choices</option>
+      <option value="glider-crossing">Four-glider crossing · 520 choices</option>
+      <option value="spaceship-race">Race a glider with a spaceship · 248 choices</option>
+      <option value="two-gliders">Blinker and two-glider chase · 361 choices</option>
+      <option value="grand-tour">Grand tour · 2017 choices</option>
+    </select>
+  </div>
+  <p id="film-description"></p>
+  <canvas id="board" role="img" aria-label="Animated Game of Life board"></canvas>
+  <div class="controls">
+    <button id="toggle">Pause</button>
+    <button id="restart" class="secondary">Restart</button>
+    <button id="step" class="secondary">Step</button>
+  </div>
+  <div class="speed-control">
+    <label for="fps">Playback FPS</label>
+    <input id="fps" type="range" min="1" max="120" step="1" value="80" aria-describedby="fps-note">
+    <output id="fps-value" for="fps">80 FPS</output>
+  </div>
+  <div class="readout"><span id="chapter">Ready</span><span><span id="frame">Choice 0 / 160</span> · <span id="population">3 live cells</span></span></div>
+  <div class="legend"><span><i class="key"></i>Alive</span><span><i class="key free"></i>Free cell</span></div>
+  <p class="note" id="fps-note">Pause to inspect a frame; Step advances one choice. Playback FPS sets the target free-cell choices per second, up to 120; the display may show fewer frames depending on its refresh rate. Each sequence digit sets the free cell for one generation, and the grid wraps at every edge.</p>
+  <section class="acknowledgements" aria-labelledby="acknowledgements-title">
+    <h2 id="acknowledgements-title">Acknowledgements</h2>
+    <p>The free-cell rule, starting blinker, movement patterns, glider sequence, and middleweight-spaceship sequences came from your instructions in this conversation. The existing <a href="index.html">controls page</a> was used as the local reference for the board and controls.</p>
+    <p>Pattern references consulted:</p>
+    <ul>
+      <li>LifeWiki pattern references: <a href="https://conwaylife.com/wiki/2-glider_collision">two-glider collisions</a>, <a href="https://conwaylife.com/wiki/Pond">pond</a>, <a href="https://conwaylife.com/wiki/Syntheses">syntheses</a>, <a href="https://conwaylife.com/wiki/Glider">glider</a>, <a href="https://conwaylife.com/wiki/Spaceships">spaceships</a>, and the <a href="https://conwaylife.com/wiki/MWSS">middleweight spaceship</a>.</li>
+      <li><a href="https://conwaylife.com/book/">Conway’s Game of Life: Mathematics and Construction</a> — glider-synthesis background.</li>
+    </ul>
+    <p>No external code, libraries, or visual assets are used.</p>
+  </section>
+  <script>
+    const size = 60;
+    const directions = [[-1,0],[-1,1],[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1]];
+    const films = {
+      spaceship: {
+        description: 'The blinker launches as a middleweight spaceship with a right turn, travels most of a lap around the torus, lands with a left turn, and comes home.',
+        segments: [
+          ['Launch, rotating right first', '0' + '1110000001000111110110111'],
+          ['Cruise around the torus', '0011'.repeat(25)],
+          ['Land, rotating left afterwards', '001101001000000000'],
+          ['Move up to the opening row', '100000'],
+          ['Slide left to the opening column', '0001000000']
+        ]
+      },
+      collision: {
+        description: 'The blinker emits a block, moves to a crossing line, and launches a glider into it. The collision leaves a brief burst of debris; the blinker settles and comes home.',
+        segments: [
+          ['Emit a block', '111011101001101101110000'],
+          ['Move up along the block’s edge', '100000'.repeat(8)],
+          ['Step right to the launch line', '010000'],
+          ['Fire the glider into the block', '1000010000111000011110100111101101010100'],
+          ['Move left', '0001000000'],
+          ['Move down to the opening position', '0010000000'.repeat(8)]
+        ]
+      },
+      'reverse-collision': {
+        description: 'The blinker moves down and right, turns, and launches a glider from the other diagonal. It hits the block; the debris clears and the blinker comes home.',
+        segments: [
+          ['Emit a block', '111011101001101101110000'],
+          ['Move down', '0010000000'.repeat(7)],
+          ['Slide right', '010000'],
+          ['Turn and fire from the other diagonal', '0' + '1000010000111000011110100111101101010100'],
+          ['Collision and debris clear', '0'.repeat(23)],
+          ['Slide left', '0001000000'],
+          ['Move up to the opening position', '100000'.repeat(7)]
+        ]
+      },
+      'glider-trap': {
+        description: 'A glider leaves first. The blinker slides right to set a block in its path. The glider circles the torus and destroys the block; the blinker comes home.',
+        segments: [
+          ['Fire the first glider', '1000010000111000011110100111101101010100'],
+          ['Slide right to intercept', '010000'.repeat(6)],
+          ['Build a block in its path', '111011101001101101110000'],
+          ['Glider circles toward the block', '0'.repeat(100)],
+          ['Collision and debris clear', '0'.repeat(44)],
+          ['Slide home', '0001000000'.repeat(6)]
+        ]
+      },
+      'glider-crossing': {
+        description: 'Two gliders collide and leave a pond, an 8-cell still life. Two more gliders break it into a block and clear it while the blinker moves home through the debris.',
+        segments: [
+          ['Fire the first glider', '1000010000111000011110100111101101010100'],
+          ['Dodge upward', '100000'.repeat(5)],
+          ['Slide across the torus', '010000'.repeat(17)],
+          ['Fire the second glider; a pond forms', '0' + '1000010000111000011110100111101101010100'],
+          ['Send a third glider through the pond', '1000010000111000011110100111101101010100'],
+          ['The pond breaks into a block', '0'.repeat(4)],
+          ['Fire a fourth glider at the block', '1000010000111000011110100111101101010100'],
+          ['Turn back and move down through the debris', '000' + '0010000000'.repeat(5)],
+          ['Slide home', '0001000000'.repeat(17)]
+        ]
+      },
+      'spaceship-race': {
+        description: 'A glider launches first. The blinker becomes a middleweight spaceship, cruises twice, and lands while the glider crosses the torus. The blinker then moves into its path and emits a block; the collision clears and the blinker comes home.',
+        segments: [
+          ['Fire a glider first', '1000010000111000011110100111101101010100'],
+          ['Launch, rotating right first', '0' + '1110000001000111110110111'],
+          ['Cruise twice while the glider flies', '00110011'],
+          ['Land, rotating left afterwards', '001101001000000000'],
+          ['Let the glider advance', '0'],
+          ['Move into the launch lane', '010000'.repeat(13)],
+          ['Emit a block in the glider’s path', '111011101001101101110000'],
+          ['Glider hits the block; debris clears', '0'.repeat(43)],
+          ['Slide home', '0001000000']
+        ]
+      },
+      'two-gliders': {
+        description: 'The blinker moves out of the way as two gliders enter from different sides of the torus. The first collision disturbs the blinker; the second glider clears the debris, and the blinker returns home.',
+        segments: [
+          ['Fire the first glider', '1000010000111000011110100111101101010100'],
+          ['Dodge upward', '100000'.repeat(4)],
+          ['Slide left to the second launch line', '0001000000'],
+          ['Turn and fire the second glider', '0' + '1000010000111000011110100111101101010100'],
+          ['Gliders cross the torus', '0'.repeat(120)],
+          ['The first collision disturbs the blinker', '0'.repeat(20)],
+          ['The second glider clears the debris', '0'.repeat(66)],
+          ['Return to the opening row', '0010000000'.repeat(4)]
+        ]
+      },
+      'grand-tour': {
+        description: 'A spaceship journey, several glider and block collisions, a pond formed by two gliders, a two-glider chase, and a spaceship racing a glider. The full tour loops to the exact opening board.',
+        segments: []
+      }
+    };
+    films['grand-tour'].segments = [
+      ...films.spaceship.segments.map(([name, choices]) => [`Spaceship · ${name}`, choices]),
+      ...films.collision.segments.map(([name, choices]) => [`First collision · ${name}`, choices]),
+      ...films['reverse-collision'].segments.map(([name, choices]) => [`Second collision · ${name}`, choices]),
+      ...films['glider-trap'].segments.map(([name, choices]) => [`Glider trap · ${name}`, choices]),
+      ...films['glider-crossing'].segments.map(([name, choices]) => [`Four gliders · ${name}`, choices]),
+      ...films['spaceship-race'].segments.map(([name, choices]) => [`Spaceship race · ${name}`, choices]),
+      ...films['two-gliders'].segments.map(([name, choices]) => [`Two gliders · ${name}`, choices])
+    ];
+    let segments = films.spaceship.segments;
+    let film = segments.map(([, choices]) => choices).join('');
+    const canvas = document.querySelector('#board');
+    const ctx = canvas.getContext('2d');
+    const chapter = document.querySelector('#chapter');
+    const frameReadout = document.querySelector('#frame');
+    const populationReadout = document.querySelector('#population');
+    const description = document.querySelector('#film-description');
+    const toggle = document.querySelector('#toggle');
+    const fpsControl = document.querySelector('#fps');
+    const fpsReadout = document.querySelector('#fps-value');
+    let live, free, frame = 0, playing = true, lastTick = 0, elapsed = 0;
+    let playbackFps = Number(fpsControl.value);
+
+    function key(r, c) { return `${(r + size) % size},${(c + size) % size}`; }
+    function resetState() {
+      live = new Set(['29,28', '29,29', '29,30']);
+      free = [28, 29];
+      frame = 0;
+      elapsed = 0;
+      render();
+    }
+    function oneChoice(value) {
+      live.delete(key(...free));
+      if (value === '1') live.add(key(...free));
+      const neighborCounts = new Map();
+      for (const cell of live) {
+        const [row, col] = cell.split(',').map(Number);
+        for (const [dr, dc] of directions) {
+          const neighbor = key(row + dr, col + dc);
+          neighborCounts.set(neighbor, (neighborCounts.get(neighbor) || 0) + 1);
+        }
+      }
+      const next = new Set();
+      for (const [cell, neighbors] of neighborCounts) {
+        if (neighbors === 3 || (neighbors === 2 && live.has(cell))) {
+          next.add(cell);
+        }
+      }
+      const around = directions.map(([dr, dc]) => live.has(key(free[0] + dr, free[1] + dc)));
+      let transitions = 0;
+      // The unique clockwise dead-to-live transition selects the next free cell.
+      for (let i = 0; i < 8; i++) if (!around[i] && around[(i + 1) % 8]) transitions++;
+      if (transitions === 1) {
+        const i = around.findIndex((alive, j) => alive && !around[(j + 7) % 8]);
+        free = [key(free[0] + directions[i][0], free[1] + directions[i][1])].join(',').split(',').map(Number);
+      }
+      next.delete(key(...free));
+      live = next;
+      frame = (frame + 1) % film.length;
+      render();
+    }
+    function render() {
+      const dpr = window.devicePixelRatio || 1;
+      const side = canvas.getBoundingClientRect().width;
+      const pixels = Math.round(side * dpr);
+      if (canvas.width !== pixels || canvas.height !== pixels) { canvas.width = pixels; canvas.height = pixels; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#e8edf2'; ctx.fillRect(0, 0, side, side);
+      const pad = side * .02, unit = (side - 2 * pad) / size;
+      ctx.fillStyle = '#fff'; ctx.fillRect(pad, pad, unit * size, unit * size);
+      ctx.fillStyle = '#225ea8';
+      for (const cell of live) {
+        const [r, c] = cell.split(',').map(Number);
+        ctx.fillRect(pad + c * unit + .7, pad + r * unit + .7, unit - 1.4, unit - 1.4);
+      }
+      ctx.fillStyle = '#ffd45c'; ctx.fillRect(pad + free[1] * unit + .7, pad + free[0] * unit + .7, unit - 1.4, unit - 1.4);
+      ctx.strokeStyle = '#b47d00'; ctx.lineWidth = 1; ctx.strokeRect(pad + free[1] * unit + 1, pad + free[0] * unit + 1, unit - 2, unit - 2);
+      const current = Math.min(frame, film.length - 1);
+      let cursor = 0, label = 'Opening pose';
+      for (const [name, choices] of segments) {
+        if (current < cursor + choices.length) { label = name; break; }
+        cursor += choices.length;
+      }
+      chapter.textContent = label;
+      frameReadout.textContent = `Choice ${frame} / ${film.length}`;
+      populationReadout.textContent = `${live.size} live cell${live.size === 1 ? '' : 's'}`;
+      canvas.setAttribute('aria-label', `Choice ${frame} of ${film.length}; ${live.size} live cells; free cell at row ${free[0] + 1}, column ${free[1] + 1}`);
+    }
+    function tick(now) {
+      if (playing) {
+        if (!lastTick) lastTick = now;
+        const frameDuration = 1000 / playbackFps;
+        elapsed += Math.min(now - lastTick, frameDuration * 4);
+        while (elapsed >= frameDuration) {
+          elapsed -= frameDuration;
+          oneChoice(film[frame]);
+        }
+        lastTick = now;
+      } else lastTick = now;
+      requestAnimationFrame(tick);
+    }
+    toggle.addEventListener('click', () => {
+      playing = !playing;
+      toggle.textContent = playing ? 'Pause' : 'Play';
+    });
+    document.querySelector('#restart').addEventListener('click', () => { resetState(); playing = true; toggle.textContent = 'Pause'; });
+    document.querySelector('#step').addEventListener('click', () => { playing = false; toggle.textContent = 'Play'; oneChoice(film[frame]); });
+    document.querySelector('#film-select').addEventListener('change', event => {
+      const selected = films[event.target.value];
+      segments = selected.segments;
+      film = segments.map(([, choices]) => choices).join('');
+      description.textContent = selected.description;
+      playing = true;
+      toggle.textContent = 'Pause';
+      resetState();
+    });
+    fpsControl.addEventListener('input', () => {
+      playbackFps = Number(fpsControl.value);
+      fpsReadout.value = `${playbackFps} FPS`;
+      fpsReadout.textContent = fpsReadout.value;
+    });
+    window.addEventListener('resize', render);
+    description.textContent = films.spaceship.description;
+    resetState();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
