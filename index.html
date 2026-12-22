@@ -31,7 +31,7 @@
     #explanation { min-height: 3em; margin-top: 1.3rem; }
     .rules { margin: 1.5rem 0; padding: 1rem 1.15rem; border: 1px solid #d7e0e8; border-radius: .65rem; background: #f8fafc; }
     .rules h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
-    .rule-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .rule-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .rule { display: flex; gap: .7rem; align-items: flex-start; }
     .rule h3 { margin: 0 0 .2rem; font-size: 1rem; }
     .rule p { margin: 0; color: #52606d; font-size: .9rem; }
@@ -43,8 +43,13 @@
     .ring i { display: grid; place-items: center; font-style: normal; font-size: .62rem; line-height: 1; color: #52606d; }
     .ring i.live { background: #225ea8; color: #fff; border-radius: 2px; }
     .ring i.free { background: #ffd45c; border: 1px solid #b47d00; border-radius: 2px; }
+    .free-states { grid-template-rows: 13px; }
     .rule-arrow { color: #b47d00; font-weight: 700; }
-    @media (max-width: 650px) { .rule-list { grid-template-columns: 1fr; } }
+    @media (min-width: 36rem) { .rule-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 50rem) {
+      .rule-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .rule { flex-direction: column; }
+    }
     @media (max-width: 560px) { body { margin-top: 1.5rem; } #board { width: min(345.5px, 100%); height: auto; aspect-ratio: 1; } }
   </style>
 </head>
@@ -70,6 +75,12 @@
           <i></i><i></i><i></i>
         </div>
         <div><h3>Dead next generation</h3><p>A live cell with fewer than 2 or more than 3 neighbours dies; a dead cell without exactly 3 stays dead.</p></div>
+      </article>
+      <article class="rule">
+        <div class="ring free-states" aria-hidden="true">
+          <i class="free">0</i><i>or</i><i class="free">1</i>
+        </div>
+        <div><h3>Free cell alive or dead</h3><p>This is a free choice not determined by the rules of the game.</p></div>
       </article>
       <article class="rule">
         <div class="ring" aria-hidden="true">
