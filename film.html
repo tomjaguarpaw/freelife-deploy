@@ -47,6 +47,7 @@
       <option value="glider-crossing">Four-glider crossing · 520 choices</option>
       <option value="spaceship-race">Race a glider with a spaceship · 248 choices</option>
       <option value="two-gliders">Blinker and two-glider chase · 361 choices</option>
+      <option value="glider-gun">Build a Gosper glider gun · 180 stages</option>
       <option value="grand-tour">Grand tour · 2017 choices</option>
     </select>
   </div>
@@ -80,7 +81,7 @@
   <section class="acknowledgements" aria-labelledby="acknowledgements-title">
     <h2 id="acknowledgements-title">Acknowledgements</h2>
     <ul>
-      <li>LifeWiki pattern references: <a href="https://conwaylife.com/wiki/2-glider_collision">two-glider collisions</a>, <a href="https://conwaylife.com/wiki/Pond">pond</a>, <a href="https://conwaylife.com/wiki/Syntheses">syntheses</a>, <a href="https://conwaylife.com/wiki/Glider">glider</a>, <a href="https://conwaylife.com/wiki/Spaceships">spaceships</a>, and the <a href="https://conwaylife.com/wiki/MWSS">middleweight spaceship</a>.</li>
+      <li>LifeWiki pattern references: <a href="https://conwaylife.com/wiki/2-glider_collision">two-glider collisions</a>, <a href="https://conwaylife.com/wiki/Pond">pond</a>, <a href="https://conwaylife.com/wiki/Syntheses">syntheses</a>, <a href="https://conwaylife.com/wiki/Glider">glider</a>, <a href="https://conwaylife.com/wiki/Spaceships">spaceships</a>, the <a href="https://conwaylife.com/wiki/MWSS">middleweight spaceship</a>, and the <a href="https://conwaylife.com/wiki/Gosper_glider_gun">Gosper glider gun</a>.</li>
       <li><a href="https://conwaylife.com/book/">Conway’s Game of Life: Mathematics and Construction</a> — glider-synthesis background.</li>
     </ul>
   </section>
@@ -173,6 +174,22 @@
           ['Return to the opening row', '0010000000'.repeat(4)]
         ]
       },
+      'glider-gun': {
+        description: 'The 36 cells of a Gosper glider gun are placed one at a time. The finished pattern runs under Conway’s rules and emits gliders, then the scene clears back to the opening blinker.',
+        segments: [
+          ['Assemble the Gosper glider gun', '0'.repeat(36), 'build'],
+          ['Watch the gun emit gliders', '0'.repeat(120)],
+          ['Clear the scene and return to the blinker', '0'.repeat(24), 'clear']
+        ],
+        gunCells: [
+          [0,24], [1,22], [1,24],
+          [2,12], [2,13], [2,20], [2,21], [2,33], [2,34],
+          [3,11], [3,15], [3,20], [3,21], [3,33], [3,34],
+          [4,0], [4,1], [4,10], [4,16], [4,20], [4,21],
+          [5,0], [5,1], [5,10], [5,14], [5,16], [5,17], [5,22], [5,24],
+          [6,10], [6,16], [6,24], [7,11], [7,15], [8,12], [8,13]
+        ]
+      },
       'grand-tour': {
         description: 'A spaceship journey, several glider and block collisions, a pond formed by two gliders, a two-glider chase, and a spaceship racing a glider. The full tour loops to the exact opening board.',
         segments: []
@@ -219,7 +236,45 @@
       elapsed = 0;
       if (draw) render();
     }
+    function segmentAt(at) {
+      let start = 0;
+      for (const segment of segments) {
+        const choices = segment[1];
+        if (at < start + choices.length) return {segment, local: at - start};
+        start += choices.length;
+      }
+      return null;
+    }
+    function finishChoice(draw) {
+      frame = (frame + 1) % film.length;
+      position = frame;
+      if (position > 0 && position % checkpointInterval === 0) saveCheckpoint(position);
+      if (draw) render();
+    }
     function oneChoice(value, draw = true) {
+      const current = segmentAt(frame);
+      if (current?.segment[2] === 'build') {
+        if (current.local === 0) {
+          live.clear();
+          free = [28, 29];
+        }
+        const [row, col] = films['glider-gun'].gunCells[current.local];
+        live.add(key(row + 8, col + 10));
+        finishChoice(draw);
+        return;
+      }
+      if (current?.segment[2] === 'clear') {
+        const remaining = current.segment[1].length - current.local;
+        const cells = [...live].sort();
+        const toRemove = Math.ceil(cells.length / remaining);
+        for (let i = 0; i < toRemove; i++) live.delete(cells[i]);
+        if (remaining === 1) {
+          live = new Set(['29,28', '29,29', '29,30']);
+          free = [28, 29];
+        }
+        finishChoice(draw);
+        return;
+      }
       live.delete(key(...free));
       if (value === '1') live.add(key(...free));
       const neighborCounts = new Map();
@@ -246,10 +301,7 @@
       }
       next.delete(key(...free));
       live = next;
-      frame = (frame + 1) % film.length;
-      position = frame;
-      if (position > 0 && position % checkpointInterval === 0) saveCheckpoint(position);
-      if (draw) render();
+      finishChoice(draw);
     }
     function seekTo(target) {
       playing = false;
