@@ -204,8 +204,17 @@
     const progressReadout = document.querySelector('#progress-value');
     let live, free, frame = 0, position = 0, playing = true, lastTick = 0, elapsed = 0;
     let playbackFps = Number(fpsControl.value);
+    const checkpointInterval = 32;
+    const checkpoints = new Map();
 
     function key(r, c) { return `${(r + size) % size},${(c + size) % size}`; }
+    function saveCheckpoint(at) {
+      checkpoints.set(at, {live: new Set(live), free: free.slice()});
+    }
+    function resetCheckpoints() {
+      checkpoints.clear();
+      saveCheckpoint(0);
+    }
     function resetState(draw = true) {
       live = new Set(['29,28', '29,29', '29,30']);
       free = [28, 29];
@@ -243,14 +252,24 @@
       live = next;
       frame = (frame + 1) % film.length;
       position = frame;
+      if (position > 0 && position % checkpointInterval === 0) saveCheckpoint(position);
       if (draw) render();
     }
     function seekTo(target) {
       playing = false;
       toggle.textContent = 'Play';
       const destination = Math.max(0, Math.min(film.length, Number(target)));
-      resetState(false);
-      for (let i = 0; i < destination; i++) oneChoice(film[frame], false);
+      let checkpointPosition = 0;
+      for (const savedPosition of checkpoints.keys()) {
+        if (savedPosition <= destination && savedPosition > checkpointPosition) checkpointPosition = savedPosition;
+      }
+      const checkpoint = checkpoints.get(checkpointPosition);
+      live = new Set(checkpoint.live);
+      free = checkpoint.free.slice();
+      frame = checkpointPosition;
+      position = checkpointPosition;
+      elapsed = 0;
+      for (let i = checkpointPosition; i < destination; i++) oneChoice(film[frame], false);
       position = destination;
       render();
     }
@@ -311,6 +330,7 @@
       playing = true;
       toggle.textContent = 'Pause';
       resetState();
+      resetCheckpoints();
     });
     fpsControl.addEventListener('change', () => { playbackFps = Number(fpsControl.value); });
     progressControl.addEventListener('pointerdown', () => { playing = false; toggle.textContent = 'Play'; });
@@ -318,10 +338,11 @@
       progressReadout.value = `${progressControl.value} / ${film.length}`;
       progressReadout.textContent = progressReadout.value;
     });
-    progressControl.addEventListener('change', () => seekTo(progressControl.value));
+    progressControl.addEventListener('input', () => seekTo(progressControl.value));
     window.addEventListener('resize', render);
     description.textContent = films.spaceship.description;
     resetState();
+    resetCheckpoints();
     requestAnimationFrame(tick);
   </script>
 </body>
