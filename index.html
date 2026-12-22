@@ -49,7 +49,7 @@
     <button id="sleep">Sleep · 600 zeros</button>
     <button id="launch">Launch · 01110000001000111110110111</button>
     <button id="cruise">Cruise · 0011</button>
-    <button id="land">Land · 001101001000000</button>
+    <button id="land">Land · 001101001000000000</button>
     <button id="reset" class="secondary">Reset</button>
     <span id="generation">Generation 0</span>
   </div>
@@ -99,7 +99,7 @@
       sleep: ['0'.repeat(600), 'the free cell stayed dead for 600 choices.'],
       launch: ['01110000001000111110110111', 'the free cell is now inside the middleweight spaceship.'],
       cruise: ['0011', 'the middleweight spaceship and free cell moved two cells left.'],
-      land: ['001101001000000', 'the middleweight spaceship has landed as a blinker, with the free cell above it.']
+      land: ['001101001000000000', 'the middleweight spaceship has landed as a horizontal blinker, with the free cell above it.']
     };
 
     function wrap(value, limit) { return ((value % limit) + limit) % limit; }
