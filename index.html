@@ -78,18 +78,18 @@
         <div><h3>Dead next generation</h3><p>A live cell with fewer than 2 or more than 3 neighbours dies; a dead cell without exactly 3 stays dead.</p></div>
       </article>
       <article class="rule">
-        <div class="ring free-states" aria-hidden="true">
-          <i class="free">0</i><i>or</i><i class="free">1</i>
-        </div>
-        <div><h3>Free cell alive or dead</h3><p>This is a free choice not determined by the rules of the game.</p></div>
-      </article>
-      <article class="rule">
         <div class="ring" aria-hidden="true">
           <i>1</i><i class="live">2</i><i class="live">3</i>
           <i>8</i><i class="free">F</i><i class="live">4</i>
           <i>7</i><i>6</i><i>5</i>
         </div>
         <div><h3>Free cell movement</h3><p>If the live neighbours form a connected group, move the free cell to the anticlockwise-most (<span class="rule-arrow">→</span> 2 here). Otherwise stay put.</p></div>
+      </article>
+      <article class="rule">
+        <div class="ring free-states" aria-hidden="true">
+          <i class="free">0</i><i>or</i><i class="free">1</i>
+        </div>
+        <div><h3>Free cell alive or dead</h3><p>This is a free choice, not a deterministic rule.</p></div>
       </article>
     </div>
   </section>
