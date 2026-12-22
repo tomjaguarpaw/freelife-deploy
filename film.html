@@ -36,7 +36,7 @@
 </head>
 <body>
   <p><a href="index.html">← Back to the controls</a></p>
-  <h1>Looping Life films</h1>
+  <h1>FreeLife films</h1>
   <div class="film-choice">
     <label for="film-select">Film</label>
     <select id="film-select">
@@ -47,6 +47,7 @@
       <option value="glider-crossing">Four-glider crossing · 520 generations</option>
       <option value="spaceship-race">Race a glider with a spaceship · 248 generations</option>
       <option value="two-gliders">Blinker and two-glider chase · 361 generations</option>
+      <option value="gun">Build a Gosper glider gun · 1094 generations</option>
       <option value="grand-tour">Grand tour · 2017 generations</option>
     </select>
   </div>
@@ -86,7 +87,31 @@
   <script>
     const size = 60;
     const directions = [[-1,0],[-1,1],[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1]];
+    const block = '111011101001101101110000';
+    const forward = count => '100000'.repeat(count);
+    const slide = count => '010000'.repeat(count);
     const films = {
+      gun: {
+        loop: false,
+        description: 'The blinker builds eight blocks and fires two gliders into them. The resulting Gosper gun fires a glider every 30 generations. The film stops before the first glider returns to the gun.',
+        segments: [
+          ['Move to the first block site', '00' + forward(13) + '0'],
+          ['Build block 1 of 8', block],
+          ['Build block 2 of 8', forward(4) + slide(6) + '000' + block],
+          ['Build block 3 of 8', '0' + slide(6) + '000' + block],
+          ['Build block 4 of 8', '0' + slide(3) + '0000' + block],
+          ['Build block 5 of 8', slide(8) + '0' + slide(1) + '000' + block],
+          ['Build block 6 of 8', '0' + slide(3) + '0000' + block],
+          ['Build block 7 of 8', forward(5) + slide(1) + '0000' + block],
+          ['Build block 8 of 8', slide(5) + '0' + slide(5) + '000' + block],
+          ['Line up the first shot', forward(2) + slide(6) + '0000'],
+          ['Fire the first glider', '0000010000111000011110100111101101001000'],
+          ['Move to the second launch site', '00' + slide(15) + '0000'],
+          ['Fire the second glider', '1000010000111000011110100111101101010100'],
+          ['The two halves of the gun form', '0'.repeat(72)],
+          ['The gun fires every 30 generations', '0'.repeat(210)]
+        ]
+      },
       spaceship: {
         description: 'The blinker launches as a middleweight spaceship, travels most of a lap around the torus, lands, and comes home.',
         segments: [
@@ -186,6 +211,7 @@
       ...films['spaceship-race'].segments.map(([name, choices]) => [`Spaceship race · ${name}`, choices]),
       ...films['two-gliders'].segments.map(([name, choices]) => [`Two gliders · ${name}`, choices])
     ];
+    let looping = true;
     let segments = films.spaceship.segments;
     let film = segments.map(([, choices]) => choices).join('');
     const canvas = document.querySelector('#board');
@@ -218,7 +244,14 @@
       if (draw) render();
     }
     function finishChoice(draw) {
-      frame = (frame + 1) % film.length;
+      frame++;
+      if (frame === film.length) {
+        if (looping) frame = 0;
+        else {
+          playing = false;
+          toggle.textContent = 'Replay';
+        }
+      }
       position = frame;
       if (position > 0 && position % checkpointInterval === 0) saveCheckpoint(position);
       if (draw) render();
@@ -303,7 +336,7 @@
         if (!lastTick) lastTick = now;
         const frameDuration = 1000 / playbackFps;
         elapsed += Math.min(now - lastTick, frameDuration * 4);
-        while (elapsed >= frameDuration) {
+        while (playing && elapsed >= frameDuration) {
           elapsed -= frameDuration;
           oneChoice(film[frame]);
         }
@@ -312,13 +345,20 @@
       requestAnimationFrame(tick);
     }
     toggle.addEventListener('click', () => {
+      if (frame === film.length) resetState();
       playing = !playing;
       toggle.textContent = playing ? 'Pause' : 'Play';
     });
     document.querySelector('#restart').addEventListener('click', () => { resetState(); playing = true; toggle.textContent = 'Pause'; });
-    document.querySelector('#step').addEventListener('click', () => { playing = false; toggle.textContent = 'Play'; oneChoice(film[frame]); });
+    document.querySelector('#step').addEventListener('click', () => {
+      if (frame === film.length) return;
+      playing = false;
+      toggle.textContent = 'Play';
+      oneChoice(film[frame]);
+    });
     document.querySelector('#film-select').addEventListener('change', event => {
       const selected = films[event.target.value];
+      looping = selected.loop !== false;
       segments = selected.segments;
       film = segments.map(([, choices]) => choices).join('');
       progressControl.max = String(film.length);
