@@ -14,6 +14,7 @@
     .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; }
     .settings { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; margin: .9rem auto; }
     .speed-control, .progress-control { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .progress-control { justify-content: center; margin: .9rem auto; }
     .speed-control select { min-width: 6rem; padding: .35rem .5rem; font: inherit; }
     .progress-control input { width: min(300px, 52vw); accent-color: #225ea8; }
     .progress-control output { min-width: 6rem; color: #52606d; font-variant-numeric: tabular-nums; }
@@ -41,18 +42,23 @@
     <label for="film-select">Film</label>
     <select id="film-select" autocomplete="off">
       <option value="spaceship">The spaceship journey · 160 generations</option>
-      <option value="collision">Block and glider collision · 208 generations</option>
+      <option value="collision">Block and glider collision · 432 generations</option>
       <option value="reverse-collision">Glider from the other diagonal · 216 generations</option>
       <option value="glider-trap">Race to intercept a glider · 304 generations</option>
       <option value="glider-crossing">Four-glider crossing · 520 generations</option>
       <option value="spaceship-race">Race a glider with a spaceship · 248 generations</option>
       <option value="two-gliders">Blinker and two-glider chase · 361 generations</option>
       <option value="gun">Build and dismantle a Gosper glider gun · 2183 generations</option>
-      <option value="grand-tour">Grand tour · 2017 generations</option>
+      <option value="grand-tour">Grand tour · 2241 generations</option>
     </select>
   </div>
   <p id="film-description"></p>
   <canvas id="board" role="img" aria-label="Animated Game of Life board"></canvas>
+  <div class="progress-control">
+    <label for="progress">Jump to</label>
+    <input id="progress" type="range" min="0" max="160" step="1" value="0" aria-describedby="progress-note">
+    <output id="progress-value" for="progress">0 / 160</output>
+  </div>
   <div class="controls">
     <button id="toggle">Pause</button>
     <button id="restart" class="secondary">Restart</button>
@@ -69,11 +75,6 @@
         <option value="80">80 FPS</option>
         <option value="160">160 FPS</option>
       </select>
-    </div>
-    <div class="progress-control">
-      <label for="progress">Jump to</label>
-      <input id="progress" type="range" min="0" max="160" step="1" value="0" aria-describedby="progress-note">
-      <output id="progress-value" for="progress">0 / 160</output>
     </div>
   </div>
   <div class="readout"><span id="chapter">Ready</span></div>
@@ -136,14 +137,17 @@
         ]
       },
       collision: {
-        description: 'The blinker emits a block, moves to a crossing line, and launches a glider into it. The collision leaves a brief burst of debris; the blinker settles and comes home.',
+        description: 'The blinker builds a block, moves at least 10 cells away, and fires a glider that breaks it apart. The debris clears as the blinker comes home.',
         segments: [
           ['Emit a block', '111011101001101101110000'],
-          ['Move up along the block’s edge', '100000'.repeat(8)],
+          ['Move 10 cells up from the block', forward(10)],
           ['Step right to the launch line', '010000'],
+          ['Turn right twice', '00'],
           ['Fire the glider into the block', '1000010000111000011110100111101101010100'],
+          ['The glider breaks the block apart', '0'.repeat(184)],
+          ['Turn left twice', '000000'],
           ['Move left', '0001000000'],
-          ['Move down to the opening position', '0010000000'.repeat(8)]
+          ['Move down to the opening position', '0010000000'.repeat(10)]
         ]
       },
       'reverse-collision': {
