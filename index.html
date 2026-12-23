@@ -37,9 +37,10 @@
     .rules { margin: 1.5rem 0; padding: 1rem 1.15rem; border: 1px solid #d7e0e8; border-radius: .65rem; background: #f8fafc; }
     .rules h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
     .rule-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .rule { display: flex; gap: .7rem; align-items: flex-start; }
+    .rule { display: flex; flex-direction: column; align-items: center; gap: .7rem; text-align: center; }
+    .rule > div:last-child { width: 100%; }
     .rule h3 { margin: 0 0 .2rem; font-size: 1rem; }
-    .rule p { margin: 0; color: #52606d; font-size: .9rem; }
+    .rule p { margin: 0; color: #52606d; font-size: .9rem; text-align: left; }
     .mini-grid { display: grid; flex: 0 0 auto; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: .2rem; }
     .mini-grid i { background: #fff; border: 1px solid #bcc8d4; border-radius: 2px; }
     .mini-grid i.live { background: #225ea8; border-color: #225ea8; }
@@ -52,7 +53,6 @@
     @media (min-width: 36rem) { .rule-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 50rem) {
       .rule-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .rule { flex-direction: column; }
     }
     @media (max-width: 560px) { body { margin-top: 1.5rem; } #board { width: min(345.5px, 100%); height: auto; aspect-ratio: 1; } }
   </style>
