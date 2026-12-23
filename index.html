@@ -71,7 +71,7 @@
           <i></i><i class="live target"></i><i></i>
           <i></i><i class="live"></i><i></i>
         </div>
-        <div><h3>Alive next generation</h3><p>A live cell survives with 2 or 3 live neighbours. A dead cell becomes alive with exactly 3.</p></div>
+        <div><h3>On next generation</h3><p>An on cell stays on with 2 or 3 on neighbours. An off cell turns on with exactly 3.</p></div>
       </article>
       <article class="rule">
         <div class="mini-grid" aria-hidden="true">
@@ -79,7 +79,7 @@
           <i></i><i class="target"></i><i></i>
           <i></i><i></i><i></i>
         </div>
-        <div><h3>Dead next generation</h3><p>A live cell with fewer than 2 or more than 3 neighbours dies; a dead cell without exactly 3 stays dead.</p></div>
+        <div><h3>Off next generation</h3><p>An on cell with fewer than 2 or more than 3 on neighbours turns off; an off cell without exactly 3 stays off.</p></div>
       </article>
       <article class="rule">
         <div class="ring" aria-hidden="true">
@@ -87,13 +87,13 @@
           <i>8</i><i class="free">F</i><i class="live">4</i>
           <i>7</i><i>6</i><i>5</i>
         </div>
-        <div><h3>Free cell movement</h3><p>If the live neighbours form a connected group, move the free cell to the anticlockwise-most (2 here). Otherwise stay put.</p></div>
+        <div><h3>Free cell movement</h3><p>If the on neighbours form a connected group, move the free cell to the anticlockwise-most (2 here). Otherwise stay put.</p></div>
       </article>
       <article class="rule">
         <div class="ring free-states" aria-hidden="true">
           <i class="free">0</i><i>or</i><i class="free">1</i>
         </div>
-        <div><h3>Free cell alive or dead</h3><p>This is a free choice, not a deterministic rule.</p></div>
+        <div><h3>Free cell on or off</h3><p>This is a free choice, not a deterministic rule.</p></div>
       </article>
     </div>
   </section>
