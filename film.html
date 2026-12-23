@@ -39,7 +39,7 @@
   <h1>FreeLife films</h1>
   <div class="film-choice">
     <label for="film-select">Film</label>
-    <select id="film-select">
+    <select id="film-select" autocomplete="off">
       <option value="spaceship">The spaceship journey · 160 generations</option>
       <option value="collision">Block and glider collision · 208 generations</option>
       <option value="reverse-collision">Glider from the other diagonal · 216 generations</option>
@@ -224,6 +224,8 @@
       ...films['spaceship-race'].segments.map(([name, choices]) => [`Spaceship race · ${name}`, choices]),
       ...films['two-gliders'].segments.map(([name, choices]) => [`Two gliders · ${name}`, choices])
     ];
+    const filmSelect = document.querySelector('#film-select');
+    filmSelect.value = 'spaceship';
     let segments = films.spaceship.segments;
     let film = segments.map(([, choices]) => choices).join('');
     const canvas = document.querySelector('#board');
@@ -355,7 +357,7 @@
     });
     document.querySelector('#restart').addEventListener('click', () => { resetState(); playing = true; toggle.textContent = 'Pause'; });
     document.querySelector('#step').addEventListener('click', () => { playing = false; toggle.textContent = 'Play'; oneChoice(film[frame]); });
-    document.querySelector('#film-select').addEventListener('change', event => {
+    filmSelect.addEventListener('change', event => {
       const selected = films[event.target.value];
       segments = selected.segments;
       film = segments.map(([, choices]) => choices).join('');
@@ -374,6 +376,12 @@
     });
     progressControl.addEventListener('input', () => seekTo(progressControl.value));
     window.addEventListener('resize', render);
+    window.addEventListener('pageshow', () => {
+      if (filmSelect.value !== 'spaceship') {
+        filmSelect.value = 'spaceship';
+        filmSelect.dispatchEvent(new Event('change'));
+      }
+    });
     description.textContent = films.spaceship.description;
     resetState();
     resetCheckpoints();
